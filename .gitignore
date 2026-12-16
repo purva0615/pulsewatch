@@ -1,0 +1,15 @@
+.venv/
+.env
+.env.*
+!.env.example
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+verification.txt
+
+PulseWatch-Package-2-verification.txt
+PulseWatch-Package-3-verification.txt
+*.zip

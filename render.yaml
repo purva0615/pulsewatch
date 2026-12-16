@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: pulsewatch
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PW_ENV
+        value: production
+      - key: PW_DATABASE_URL
+        sync: false
+      - key: PW_ADMIN_TOKEN
+        generateValue: true
+      - key: PW_KEY_PEPPER
+        generateValue: true
+      - key: PW_CRON_TOKEN
+        generateValue: true
+      - key: PW_ALLOWED_HOSTS
+        value: portfolio-ai-gateway-h5g3.onrender.com
+      - key: PW_ALLOW_HTTP
+        value: 'false'
+      - key: PW_MAX_MONITORS
+        value: '4'
+      - key: PW_MAX_TENANT_MONITORS
+        value: '2'
+      - key: PW_CONCURRENCY
+        value: '4'
+      - key: PW_AI_PUBLIC_DEMO
+        value: 'false'

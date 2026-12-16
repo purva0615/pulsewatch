@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.venv
+data
+**/__pycache__
+.pytest_cache
+frontend/node_modules
+frontend/dist
+*.txt.bak
+*verification.txt
