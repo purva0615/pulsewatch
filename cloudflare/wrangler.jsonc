@@ -6,6 +6,9 @@
   "observability": {
     "enabled": true
   },
+  "secrets": {
+    "required": ["PW_CRON_TOKEN"]
+  },
   "vars": {
     "PW_URL": "https://pulsewatch-bj1u.onrender.com"
   },
