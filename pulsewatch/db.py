@@ -25,6 +25,8 @@ class DB:
     def insert_once(self,c,table,values,cols):
         if self.sqlite: from sqlalchemy.dialects.sqlite import insert as upsert
         else: from sqlalchemy.dialects.postgresql import insert as upsert
-        return c.execute(upsert(table).values(**values).on_conflict_do_nothing(index_elements=cols)).rowcount
+        stmt=upsert(table).values(**values).on_conflict_do_nothing(index_elements=cols).returning(table.c[cols[0]])
+        # Some drivers report -1 for INSERT rowcount; the returned row proves admission.
+        return int(c.execute(stmt).first() is not None)
     def platform_lock(self,c):
         c.execute(self.locked(select(settings).where(settings.c.id==1))).one()
