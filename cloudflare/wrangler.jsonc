@@ -1,0 +1,19 @@
+{
+  "name": "pulsewatch-schedular",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16",
+  "keep_vars": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "PW_URL": "https://pulsewatch-bj1u.onrender.com"
+  },
+  "triggers": {
+    "crons": [
+      "0 * * * *",
+      "10 * * * *",
+      "20 0 * * *"
+    ]
+  }
+}
