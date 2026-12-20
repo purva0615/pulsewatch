@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBearer,HTTPAuthorizationCredentials
 from pydantic import BaseModel,Field,ConfigDict,field_validator
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import select,insert,update,delete,func,or_
+from sqlalchemy import select,insert,update,delete,func,or_,bindparam,BigInteger
 from .config import Config
 from .db import DB
 from .schema import *
@@ -322,9 +322,9 @@ def make_app(cfg=None,db=None):
             c.execute(delete(windows).where(windows.c.id==wid));record(c,a,'maintenance.remove',wid,m['tenant_id'],m['app_id'])
         return {'ok':True}
     @app.get('/api/monitors/{mid}/checks')
-    def checks(mid:str,limit:int=Query(100,ge=1,le=500),before:int=Query(4102444800,ge=0),a=Depends(actor),db=Depends(database)):
+    def checks(mid:str,limit:int=Query(100,ge=1,le=500),before:int=Query(4102444800,ge=0,le=9223372036854775807),a=Depends(actor),db=Depends(database)):
         with db.tx() as c:
-            get(c,db,monitors,a,mid);return rows(c,select(results).where(results.c.monitor_id==mid,results.c.slot<before).order_by(results.c.slot.desc()).limit(limit))
+            get(c,db,monitors,a,mid);return rows(c,select(results).where(results.c.monitor_id==mid,results.c.slot<bindparam('before_slot',before,type_=BigInteger)).order_by(results.c.slot.desc()).limit(limit))
     @app.get('/api/checks/{rid}/attempts')
     def attempts_list(rid:str,a=Depends(actor),db=Depends(database)):
         with db.tx() as c:

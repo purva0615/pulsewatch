@@ -202,3 +202,22 @@ def test_user_reset_invalidates_session(seeded):
     assert c.get('/api/me',headers=h).status_code==401
     assert c.post('/api/login',json=payload).status_code==401
     assert c.post('/api/login',json={**payload,'password':new}).status_code==200
+
+def test_check_history_pagination(seeded):
+    c,db,cfg,admin,a,ha,b,hb,mid=seeded
+    path=f'/api/monitors/{mid}/checks'
+    assert c.get(path,headers=ha).status_code==200
+    assert c.get(path,headers=ha).json()==[]
+    t=monitor(db,mid)['next_due']
+    cycle(db,t,OK)
+    cycle(db,t+60,OK)
+    for params in ({}, {'before':4102444800}, {'before':2147483647}, {'before':9223372036854775807}):
+        r=c.get(path,headers=ha,params=params)
+        assert r.status_code==200,r.text
+        assert [x['slot'] for x in r.json()]==[t+60,t]
+    r=c.get(path,headers=ha,params={'before':t+60,'limit':1})
+    assert r.status_code==200,r.text
+    assert [x['slot'] for x in r.json()]==[t]
+    assert c.get(path,headers=ha,params={'before':0}).json()==[]
+    assert c.get(path,headers=ha,params={'before':9223372036854775808}).status_code==422
+    assert c.get(path,headers=hb).status_code==404
